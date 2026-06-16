@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jeu Privé : Faure 💖 Gabriella</title>
+    <!-- Chargement de la bibliothèque de connexion -->
+    <script src="https://unpkg.com"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #ffe5ec, #ffb3c6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+        }
+        h1 { color: #ff4d6d; font-size: 24px; margin-bottom: 5px; }
+        .subtitle { color: #777; font-size: 14px; margin-bottom: 20px; font-style: italic; }
+        .box { background: #f8f9fa; padding: 15px; border-radius: 10px; margin: 15px 0; font-size: 14px; word-break: break-all; border: 1px dashed #ff758f; }
+        .btn {
+            background: #ff758f; color: white; border: none; padding: 12px 20px;
+            border-radius: 25px; cursor: pointer; font-size: 16px; width: 100%; margin: 5px 0;
+            font-weight: bold; transition: background 0.2s;
+        }
+        .btn:hover { background: #ff4d6d; }
+        #game-zone { display: none; }
+        #challenge-text { font-size: 20px; font-weight: bold; color: #4f5d75; margin: 20px 0; min-height: 60px; }
+        #status-message { font-weight: bold; color: #ff4d6d; margin: 10px 0; }
+        .link-text { user-select: all; background: #eee; padding: 5px; display: block; margin-top: 10px; font-family: monospace; font-size: 11px; text-align: left; overflow-x: auto; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Complices à Distance 💖</h1>
+    <div class="subtitle">Espace Privé : Faure & Gabriella</div>
+    
+    <!-- ÉCRAN DE CONNEXION AVEC LIEN VISIBLE -->
+    <div id="setup-zone">
+        <p>Pour jouer, sélectionnez et copiez tout le lien dans la case ci-dessous, puis envoyez-le à votre partenaire :</p>
+        <div class="box">
+            <strong>Votre lien d'invitation :</strong>
+            <span id="link-display" class="link-text">Génération du lien...</span>
+        </div>
+        <div id="status-message">Attente de la connexion de Gabriella ou de Faure...</div>
+    </div>
+
+    <!-- ÉCRAN DE JEU -->
+    <div id="game-zone">
+        <p id="turn-indicator">Connexion réussie ! À vous de jouer.</p>
+        <div id="challenge-text">Appuyez sur un bouton pour envoyer un défi personnalisé !</div>
+        <button class="btn" onclick="sendChallenge('action')">Lancer une Action 🔥</button>
+        <button class="btn" onclick="sendChallenge('verite')">Lancer une Vérité 💬</button>
+    </div>
+</div>
+
+<script>
+    const actions = [
+        "Envoie tout de suite un selfie rigolo avec la pire grimace possible.",
+        "Fais une déclaration d'amour théâtrale et exagérée dans un message vocal.",
+        "Prends en photo l'endroit exact où tu es assis(e) en ce moment.",
+        "Envoie la capture d'écran de ta dernière recherche Google sans tricher.",
+        "Envoie une photo du dernier message que tu as reçu d'une autre personne.",
+        "Fais 10 pompes ou 15 squats tout de suite (confiance aveugle !).",
+        "Envoie un message vocal où tu chantes le refrain de ta chanson préférée.",
+        "Mets ma photo préférée de moi en fond d'écran de ton téléphone pendant 24h.",
+        "Envoie un émoji qui décrit parfaitement ton humeur amoureuse actuelle.",
+        "Écris-moi un poème de 4 lignes par message en moins de 2 minutes.",
+        "Fais une vidéo de 5 secondes où tu m'envoies ton plus beau bisou volant.",
+        "Partage-moi le lien de la chanson qui te fait instantanément penser à notre couple.",
+        "Va chercher le premier objet rouge à côté de toi et prends-toi en photo avec.",
+        "Envoie un audio en chuchotant un secret que tu ne m'as jamais dit.",
+        "Imite un animal de ton choix dans un message vocal, je dois deviner lequel.",
+        "Envoie-moi un message en écrivant uniquement avec ton nez.",
+        "Dessine mon portrait rapidement sur un papier et envoie-moi le résultat en photo.",
+        "Fais-moi un compliment différent toutes les heures jusqu'à la fin de la journée.",
+        "Pendant les 3 prochaines minutes, tu devez terminer toutes tes phrases par 'mon amour'.",
+        "Envoie la photo la plus dossier ou drôle de toi que tu as dans ta galerie.",
+        "Envoie une capture d'écran de l'application où tu passes le plus de temps.",
+        "Décris notre relation en utilisant seulement 3 émojis différents.",
+        "Envoie-moi un message écrit entièrement à l'envers (ex: 'toi t'aime j').",
+        "Prends une photo de tes pieds et envoie-la moi sans poser de question.",
+        "Va boire un grand verre d'eau d'un seul coup tout de suite.",
+        "Envoie un message vocal en parlant avec un accent étranger très forcé.",
+        "Envoie un mot doux sur WhatsApp en utilisant uniquement des rimes en 'OU'.",
+        "Promets-moi de me cuisiner mon plat préféré lors de nos prochaines retrouvailles.",
+        "Envoie un audio où tu ris aux éclats de manière totalement forcée.",
+        "Envoie une photo de ton vêtement préféré dans ton armoire."
+    ];
+
+    const verites = [
+        "Quelle a été ta toute première impression exacte au début ?",
+        "Si on pouvait partir en voyage n'importe où dans le monde demain, on irait où ?",
+        "Quel est le plus beau compliment que je t'ai fait et qui t'a marqué(e) ?",
+        "Qu'est-ce qui te manque le plus chez moi quand on est séparés par la distance ?",
+        "Quelle est la première chose que tu vas me faire quand on va se revoir ?",
+        "As-tu déjà rêvé de moi ? Si oui, raconte-moi ce qui se passait.",
+        "Quelle est la chanson ou le film qui te fait automatiquement penser à nous ?",
+        "Quelle est ma plus grande qualité selon toi ?",
+        "Quel est mon petit défaut que tu trouves au fond super mignon ?",
+        "Quel a été ton moment préféré que l'on a partagé ensemble jusqu'ici ?",
+        "Quelle est la tenue que je porte que tu préfères le plus ?",
+        "Si tu devais me renommer dans tes contacts par un surnom secret, ce serait quoi ?",
+        "À quel moment précis as-tu réalisé que tu commençais à m'aimer ?",
+        "Quelle est ta plus grande peur concernant notre relation à distance ?",
+        "Quel est le souvenir le plus drôle ou embarrassant qu'on a ensemble ?",
+        "Si tu pouvais changer une seule habitude chez moi, ce serait laquelle ?",
+        "Qu'est-ce qui réussit toujours à te faire sourire quand tu as passé une mauvaise journée ?",
+        "Combien de temps passes-tu en moyenne à penser à moi chaque jour ?",
+        "Si notre histoire d'amour était un film, quel serait son titre ?",
+        "Quelle est la chose la plus romantique que quelqu'un ait jamais faite pour toi ?",
+        "Préfères-tu nos appels vidéo, nos messages ou nos notes vocales ?",
+        "Quelle est la pièce ou l'endroit chez toi où tu te sens le mieux pour me parler ?",
+        "Y a-t-il une habitude secrète que tu as quand tu es tout(e) seul(e) et que personne ne voit ?",
+        "Quel est le plus grand point commun que nous partageons tous les deux ?",
+        "Quel est le cadeau idéal que tu rêverais que je t'offre pour ton anniversaire ?",
+        "Si tu devais me décrire en un seul mot, lequel choisirais-tu ?",
+        "Qu'est-ce qui te rendre le plus fier ou fière de m'avoir dans ta vie ?",
+        "Quelle est la chose la plus folle que tu serais prêt(e) à faire par amour pour moi ?",
+        "Si on devait habiter ensemble demain, quelle corvée ménagère tu me laisserais faire ?",
+        "Qu'est-ce que tu préfères le plus chez moi physiquement ?"
+    ];
+
+    let peer = new Peer(); 
+    let conn = null;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const targetPeerId = urlParams.get('room');
+
+    peer.on('open', (id) => {
+        // Crée le lien visible à l'écran
+        const currentUrl = window.location.href.split('?')[0];
+        const shareUrl = currentUrl + "?room=" + id;
+        document.getElementById('link-display').innerText = shareUrl;
+
+        if (targetPeerId) {
+            document.getElementById('status-message').innerText = "Connexion automatique en cours...";
+            conn = peer.connect(targetPeerId);
+            setupChat();
+            startInterface();
+        }
+    });
+
+    peer.on('connection', (connection) => {
+        conn = connection;
+        setupChat();
+        startInterface();
+    });
+
+    function startInterface() {
+        document.getElementById('setup-zone').style.display = 'none';
+        document.getElementById('game-zone').style.display = 'block';
+    }
+
+    function setupChat() {
+        conn.on('data', (data) => {
+            if (data.type === 'game') {
+                document.getElementById('challenge-text').innerText = data.text;
+                document.getElementById('turn-indicator').innerText = "Tu as reçu un défi ! À ton tour de répondre.";
+            }
+        });
+        conn.on('open', () => {
+            document.getElementById('turn-indicator').innerText = "Faure et Gabriella sont connectés ! Envoyez un défi.";
+        });
+    }
+
+    function sendChallenge(type) {
+        const list = type === 'action' ? actions : verites;
+        const randomText = list[Math.floor(Math.random() * list.length)];
+        
+        document.getElementById('challenge-text').innerText = `Défi envoyé : "${randomText}"`;
+        document.getElementById('turn-indicator').innerText = "En attente de sa réponse...";
+
+        if (conn && conn.open) {
